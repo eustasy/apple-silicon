@@ -56,6 +56,7 @@ eleventyComputed:
 
 <h1>{{ chip.name }}</h1>
 <p>{{ chip.specs.cpu_cores }}-core CPU / {{ chip.specs.gpu_cores }}-core GPU</p>
+<p>{{ chip | chipSummary }}</p>
 
 {{ specCard(chip) }}
 

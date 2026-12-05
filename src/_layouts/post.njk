@@ -2,6 +2,21 @@
 layout: base.njk
 ---
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": {{ title | dump | safe }},
+  "description": {{ summary | dump | safe }},
+  "datePublished": "{{ page.date | isoDate }}",
+  "dateModified": "{{ page.date | isoDate }}",
+  "url": "{{ site.url }}{{ page.url }}",
+  "mainEntityOfPage": "{{ site.url }}{{ page.url }}",
+  "author": { "@type": "Organization", "name": "eustasy", "url": "https://eustasy.org" },
+  "publisher": { "@type": "Organization", "name": "{{ site.name }}", "url": "{{ site.url }}" }
+}
+</script>
+
 {% from "macros/breadcrumbs.njk" import breadcrumbs %}
 {% from "macros/post-list.njk" import postCategories, relatedPostList %}
 

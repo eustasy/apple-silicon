@@ -145,7 +145,11 @@
       </nav>
       <p class="footer-note">
         Apple Silicon Specs — a community reference.
+        <a href="/about/">About the data</a>.
         <a href="https://github.com/eustasy/apple-silicon">Corrections and contributions welcome</a>.
+        {% if build.dataUpdated %}
+          Specifications last updated <time datetime="{{ build.dataUpdated }}">{{ build.dataUpdated | postDate }}</time>.
+        {% endif %}
       </p>
     </footer>
     <script src="/assets/search.js"></script>

@@ -1,0 +1,106 @@
+# Generational gains chart data, rendered both as charts (assets/gen-gains-charts.js)
+# and as HTML tables on /gen-gains/*, so the numbers are readable without JavaScript.
+
+# M-series: base chip per generation
+m:
+  color: blue
+  labels: ["M1", "M2", "M3", "M4", "M5"]
+  year: [2020, 2022, 2023, 2024, 2025]
+  process: ["5 nm", "5 nm", "3 nm", "3 nm", "3 nm"]
+  charts:
+    # Geekbench 6 Single-Core (Mac mini / MacBook Pro base)
+    - id: m-single-core
+      title: "Single-Thread"
+      subtitle: "Geekbench 6 Single-Core"
+      values: [2350, 2620, 3050, 3750, 4225]
+    # Geekbench 6 Multi-Core
+    - id: m-multi-core
+      title: "Multi-Thread"
+      subtitle: "Geekbench 6 Multi-Core"
+      values: [8400, 9800, 12100, 14600, 16800]
+    # SC score ÷ 15 W (MacBook Air thermal envelope)
+    - id: m-efficiency
+      title: "Power Efficiency"
+      subtitle: "GB6 SC score per watt (15 W envelope)"
+      unit: "pts/W"
+      values: [157, 175, 203, 250, 282]
+    # Die area mm² (published / estimated for M5)
+    - id: m-die-size
+      title: "Die Size"
+      subtitle: "Die area in mm²"
+      unit: "mm²"
+      values: [119, 149, 92, 103, 105]
+    # Geekbench 6 Metal GPU compute
+    - id: m-gpu-raster
+      title: "GPU Raster"
+      subtitle: "Geekbench 6 Metal"
+      values: [28000, 30500, 40100, 47800, 56000]
+    # Ray tracing relative score (M3 = 100, M1/M2 had no HW RT)
+    - id: m-gpu-rt
+      title: "GPU Ray Tracing"
+      subtitle: "Relative (M3 = 100). M1/M2 lack HW RT."
+      values: [null, null, 100, 200, 290]
+    # Neural Engine TOPS
+    - id: m-neural
+      title: "Neural Engine"
+      subtitle: "Peak TOPS"
+      unit: "TOPS"
+      values: [11, 15.8, 18, 38, 61]
+    # Memory bandwidth GB/s
+    - id: m-mem-bw
+      title: "Memory Bandwidth"
+      subtitle: "GB/s (unified memory)"
+      unit: "GB/s"
+      values: [68.3, 100, 100, 120, 153.6]
+
+# A-series: flagship (Pro) chip per generation
+a:
+  color: orange
+  labels: ["A14", "A15", "A16", "A17 Pro", "A18 Pro", "A19 Pro"]
+  year: [2020, 2021, 2022, 2023, 2024, 2025]
+  process: ["5 nm", "5 nm", "4 nm", "3 nm", "3 nm", "3 nm"]
+  charts:
+    # Geekbench 6 Single-Core
+    - id: a-single-core
+      title: "Single-Thread"
+      subtitle: "Geekbench 6 Single-Core"
+      values: [2124, 2303, 2630, 2972, 3570, 3992]
+    # Geekbench 6 Multi-Core
+    - id: a-multi-core
+      title: "Multi-Thread"
+      subtitle: "Geekbench 6 Multi-Core"
+      values: [4871, 5725, 6744, 7397, 8923, 10688]
+    # SC score ÷ 5 W (iPhone thermal budget)
+    - id: a-efficiency
+      title: "Power Efficiency"
+      subtitle: "GB6 SC score per watt (5 W budget)"
+      unit: "pts/W"
+      values: [425, 461, 526, 594, 714, 798]
+    # Die area mm²
+    - id: a-die-size
+      title: "Die Size"
+      subtitle: "Die area in mm²"
+      unit: "mm²"
+      values: [88, 108, 114, 103, 105, 110]
+    # Geekbench 6 Metal GPU compute
+    - id: a-gpu-raster
+      title: "GPU Raster"
+      subtitle: "Geekbench 6 Metal"
+      values: [10300, 13200, 15500, 20000, 26000, 33000]
+    # Ray tracing relative (A17 Pro = 100, earlier had no HW RT)
+    - id: a-gpu-rt
+      title: "GPU Ray Tracing"
+      subtitle: "Relative (A17 Pro = 100). Earlier lack HW RT."
+      values: [null, null, null, 100, 130, 175]
+    # Neural Engine TOPS
+    - id: a-neural
+      title: "Neural Engine"
+      subtitle: "Peak TOPS"
+      unit: "TOPS"
+      values: [11, 15.8, 17, 35, 35, 38]
+    # Memory bandwidth GB/s
+    - id: a-mem-bw
+      title: "Memory Bandwidth"
+      subtitle: "GB/s (LPDDR)"
+      unit: "GB/s"
+      values: [34.1, 34.1, 34.1, 34.1, 60, 60]

@@ -1,0 +1,56 @@
+---
+layout: base.njk
+title: "About the data"
+description: "What Apple Silicon Specs covers, where its figures come from, and how to use or cite the data."
+permalink: "about/"
+---
+
+{# Review the "Where the figures come from" section whenever sourcing practice changes. #}
+
+{% set chipCount = collections.chipPagesCollection | length %}
+{% set deviceCount = collections.devicePagesCollection | length %}
+
+<h1>About the data</h1>
+<p>
+  Apple Silicon Specs is a reference for the chips Apple designs and the devices they ship in.
+  It covers {{ chipCount }} chip configurations across the M-, A- and S-series, along with
+  Apple's companion silicon (H, N, R, T, U and W chips and the C-series modems), and
+  {{ deviceCount }} devices, current and discontinued.
+</p>
+{% if build.dataUpdated %}
+<p>The specifications were last updated on <time datetime="{{ build.dataUpdated }}">{{ build.dataUpdated | postDate }}</time>.</p>
+{% endif %}
+
+<h2>How it's organised</h2>
+<ul>
+  <li><strong>Series</strong> — a chip line, such as <a href="/series/m/">M-series</a> or <a href="/series/a/">A-series</a>.</li>
+  <li><strong>Family</strong> — one generation of a series, such as the <a href="/chips/m5/">M5 family</a>, compared tier by tier.</li>
+  <li><strong>Tier</strong> — base, Pro, Max or Ultra, such as the <a href="/chips/m5/pro/">M5 Pro</a>, listing every configuration Apple sells.</li>
+  <li><strong>Configuration</strong> — one CPU and GPU core count, such as the <a href="/chips/m5/max/18-40/">18-core CPU / 40-core GPU M5 Max</a>.</li>
+  <li><strong>Devices</strong> — every <a href="/devices/">product</a>, with the chips it has shipped with.</li>
+</ul>
+
+<h2>Where the figures come from</h2>
+<p>
+  Core counts, memory options, Neural Engine figures and media engines come from Apple's
+  published technical specifications and announcements. Figures Apple doesn't publish,
+  such as some clock speeds, cache sizes and die areas, come from independent testing and
+  teardown reports. Benchmark scores on the
+  <a href="/gen-gains/m-series/">generational gains</a> pages are Geekbench 6 averages,
+  and each of those pages lists its sources and methods.
+</p>
+<p>
+  Spotted an error? <a href="https://github.com/eustasy/apple-silicon">The data is on GitHub</a>,
+  and corrections are welcome.
+</p>
+
+<h2>Using the data</h2>
+<p>
+  Every chip and its full specifications are available as JSON at
+  <a href="/api/chips.json">/api/chips.json</a>. Any comparison you build on the
+  <a href="/compare/custom/">comparison page</a> has its own shareable link.
+</p>
+<p>When citing a figure, please link to the page it came from, for example:</p>
+<blockquote>
+  <p>Apple Silicon Specs, “M5 Max”, {{ site.url }}/chips/m5/max/</p>
+</blockquote>

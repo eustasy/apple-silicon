@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
 import yaml from "js-yaml";
+import {
+  chipDifferences,
+  chipSummary,
+  joinList,
+} from "./assets/compare-render.js";
 
 function loadYAML(filename) {
   try {
@@ -550,7 +555,7 @@ export default function (eleventyConfig) {
 
   // Build per-generation comparison pages (e.g. "M4 Family" with M4, M4 Pro,
   // M4 Max columns, each merging variant specs into ranges).
-  eleventyConfig.addCollection("generationPagesCollection", function () {
+  function buildGenerationPages() {
     const seriesList = loadYAML("series.yml");
     const chipsM = loadYAML("chips-m.yml");
     const chipsA = loadYAML("chips-a.yml");
@@ -665,6 +670,7 @@ export default function (eleventyConfig) {
             return {
               id: tier.id,
               name: tier.name,
+              variants: tier.variants,
               specs: merged,
               groupedSpecs: buildGroupedSpecs(merged, specDefs.groups),
               devices: tierDevices,
@@ -725,6 +731,147 @@ export default function (eleventyConfig) {
     });
 
     return pages;
+  }
+
+  eleventyConfig.addCollection(
+    "generationPagesCollection",
+    buildGenerationPages,
+  );
+
+  // Head-to-head tier pages, e.g. /compare/m5-pro-vs-m5-max/. These match how
+  // people phrase the question ("M5 Pro vs M5 Max"), so each pair gets its own
+  // static, indexable page rather than only a JavaScript-built custom view.
+  // Pairs: neighbouring tiers within a generation, and the same tier in
+  // neighbouring generations. M and A series only — the others have too few
+  // tiers to compare, and too few people asking.
+  const TIER_ORDER = ["base", "x", "z", "pro", "max", "ultra"];
+  function tierOf(rankId) {
+    return rankId.match(/^[a-z]\d+(?:-(.+))?$/)?.[1] || "base";
+  }
+  function buildComparePairs() {
+    const gens = buildGenerationPages().filter(
+      (g) => g.seriesId === "M" || g.seriesId === "A",
+    );
+    const pairs = [];
+    const seen = new Set();
+    function add(older, newer, kind, seriesId) {
+      const slug = `${older.id}-vs-${newer.id}`;
+      if (seen.has(slug)) return;
+      seen.add(slug);
+      pairs.push({
+        slug,
+        kind,
+        seriesId,
+        name: `${older.name} vs ${newer.name}`,
+        chips: [older, newer].map((tier) => ({
+          ...tier,
+          url: `/chips/${tier.id.match(/^([a-z]\d+)/)[1]}/${tierOf(tier.id)}/`,
+        })),
+      });
+    }
+
+    for (const gen of gens) {
+      const tiers = gen.mergedChips
+        .slice()
+        .sort(
+          (a, b) =>
+            TIER_ORDER.indexOf(tierOf(a.id)) - TIER_ORDER.indexOf(tierOf(b.id)),
+        );
+      for (let i = 1; i < tiers.length; i++) {
+        add(tiers[i - 1], tiers[i], "tier", gen.seriesId);
+      }
+    }
+
+    // Generations are newest first within each series.
+    for (const seriesId of ["M", "A"]) {
+      const seriesGens = gens.filter((g) => g.seriesId === seriesId);
+      seriesGens.forEach((gen, i) => {
+        for (const tier of gen.mergedChips) {
+          // The nearest older generation that has this tier (no M4 Ultra, so
+          // the M5 Ultra is compared with the M3 Ultra).
+          for (const older of seriesGens.slice(i + 1)) {
+            const match = older.mergedChips.find(
+              (t) => tierOf(t.id) === tierOf(tier.id),
+            );
+            if (match) {
+              add(match, tier, "generation", seriesId);
+              break;
+            }
+          }
+        }
+      });
+    }
+    return pairs;
+  }
+  eleventyConfig.addCollection("comparePairsCollection", buildComparePairs);
+
+  // Pairs a tier appears in, for the "Head to head" links on its rank page.
+  eleventyConfig.addNunjucksGlobal(
+    "pairsForTier",
+    function (collections, rankId) {
+      return (collections.comparePairsCollection || []).filter((p) =>
+        p.chips.some((c) => c.id === rankId),
+      );
+    },
+  );
+
+  // Answer-first summary for a chip or merged tier. Chips carry `devices`
+  // (those it is the current chip in), which adds a closing sentence.
+  eleventyConfig.addFilter("chipSummary", function (chip, name) {
+    if (!chip) return "";
+    let text = chipSummary(name || chip.name, chip.specs);
+    const devices = (chip.devices || []).map((d) => d.name);
+    if (devices.length) {
+      text += ` It is currently used in the ${joinList([...new Set(devices)])}.`;
+    }
+    return text;
+  });
+
+  // "The MacBook Pro 14″ ships with the M6, M5 Pro or M5 Max." — the newest
+  // primary chip of each tier, as the /current/ pages work it out.
+  eleventyConfig.addNunjucksGlobal(
+    "deviceSummary",
+    function (device, collections) {
+      const genOrder = [];
+      (loadYAML("series.yml") || []).forEach((s) => {
+        (s.ranks || []).forEach((r) => {
+          const gid = (r.id || "").match(/^([a-z]\d+)/)?.[1];
+          if (gid && !genOrder.includes(gid)) genOrder.push(gid);
+        });
+      });
+      const chips = collections.chipsCollection || [];
+      const names = [
+        ...new Set(
+          currentGenPrimaryChips(device.variants || [], genOrder)
+            .map((id) => chips.find((c) => c.id === id)?.name)
+            .filter(Boolean),
+        ),
+      ];
+      if (!names.length) return "";
+      const list = joinList(
+        names.map((n) => `the ${n}`),
+        "or",
+      );
+      return device.discontinued
+        ? `The ${device.name} was last sold with ${list}.`
+        : `The ${device.name} ships with ${list}.`;
+    },
+  );
+
+  // The fields a head-to-head page's "Key differences" list compares.
+  const DIFFERENCE_FIELDS = [
+    { key: "cpu_cores", label: "CPU cores" },
+    { key: "performance_cores", label: "Performance cores" },
+    { key: "gpu_cores", label: "GPU cores" },
+    { key: "gpu_tflops", label: "GPU", unit: "TFLOPS" },
+    { key: "npu_tops", label: "Neural Engine", unit: "TOPS" },
+    { key: "memory_bandwidth_gb_s", label: "Memory bandwidth", unit: "GB/s" },
+    { key: "memory_options", label: "Maximum memory", unit: "GB" },
+    { key: "process_nm", label: "Process", unit: "nm" },
+    { key: "transistor_count_billion", label: "Transistors", unit: "billion" },
+  ];
+  eleventyConfig.addFilter("chipDifferences", function (pair) {
+    return chipDifferences(pair[0], pair[1], DIFFERENCE_FIELDS);
   });
 
   // Return chip objects for a list of chip ids. The repository stores chips
