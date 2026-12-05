@@ -1,0 +1,52 @@
+---
+layout: base.njk
+pagination:
+  data: collections.comparePairsCollection
+  size: 1
+  alias: pair
+permalink: "compare/{{ pair.slug }}/index.html"
+eleventyComputed:
+  title: "{{ pair.name }}"
+  description: "{{ pair.name }}: CPU and GPU cores, Neural Engine, memory bandwidth and memory options compared side by side."
+---
+
+{% from "macros/breadcrumbs.njk" import breadcrumbs %}
+{% from "macros/compare-table.njk" import compareTable %}
+
+{{ breadcrumbs([
+  { label: "Compare", url: "/compare/custom/" },
+  { label: pair.name }
+]) }}
+
+{% set a = pair.chips[0] %}
+{% set b = pair.chips[1] %}
+
+<h1>{{ pair.name }}</h1>
+
+{% for chip in pair.chips %}
+  <p>{{ chip | chipSummary }}</p>
+{% endfor %}
+
+{% set differences = pair.chips | chipDifferences %}
+{% if differences | length %}
+<h2>Key differences</h2>
+<ul>
+  {% for d in differences %}
+    <li>{{ d.label }}: {{ d.a }} on the {{ a.name }}, {{ d.b }} on the {{ b.name }}{% if d.change %} ({{ d.change }}){% endif %}</li>
+  {% endfor %}
+</ul>
+<p>Where a tier comes in several configurations, values are ranges across them, and memory compares the largest option.</p>
+{% endif %}
+
+<h2>Full specifications</h2>
+{{ compareTable(pair.chips, true) }}
+
+{% set variantIds = [] %}
+{% for chip in pair.chips %}
+  {% for v in chip.variants %}{% set _ = variantIds.push(v) %}{% endfor %}
+{% endfor %}
+<p>
+  See every configuration of each chip: <a href="{{ a.url }}">{{ a.name }}</a>,
+  <a href="{{ b.url }}">{{ b.name }}</a>, or
+  <a href="/compare/custom/?chips={{ variantIds | join(',') }}">compare all their variants side by side</a>.
+</p>

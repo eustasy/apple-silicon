@@ -27,6 +27,16 @@ eleventyComputed:
   <p>{{ rank.description }}</p>
 {% endif %}
 
+{% set pairs = pairsForTier(collections, rank.id) %}
+{% if pairs | length %}
+<nav class="gen-nav-siblings" aria-label="Head-to-head comparisons">
+  <span class="gen-nav-siblings-label">Head to head:</span>
+  {% for p in pairs %}
+    <a href="/compare/{{ p.slug }}/" class="gen-nav-sibling">{{ p.name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
 {% from "macros/compare-table.njk" import compareTable %}
 {% from "macros/device-carousel.njk" import deviceCarousel %}
 {% from "macros/post-list.njk" import relatedPostList %}

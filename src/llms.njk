@@ -1,0 +1,45 @@
+---
+permalink: "llms.txt"
+eleventyExcludeFromCollections: true
+---
+# {{ site.name }}
+
+> {{ site.description }}
+{% if build.dataUpdated %}
+Specifications last updated {{ build.dataUpdated }}.
+{% endif %}
+Every page is static HTML. Chip pages open with a one-paragraph summary followed by the full specification table. Family and head-to-head pages give ranges such as "15 – 18" where a tier ships in several configurations.
+
+## Reference
+
+- [All chips]({{ site.url }}/chips/): every Apple Silicon chip, by series and generation
+- [All devices]({{ site.url }}/devices/): every device and the chips it has shipped with
+- [About the data]({{ site.url }}/about/): coverage, sources and how to cite
+{% for s in collections.seriesCollection %}- [{{ s.name }}]({{ site.url }}/series/{{ s.id | lower }}/)
+{% endfor %}
+## Current lineups
+
+- [MacBooks]({{ site.url }}/current/macbooks/)
+- [Mac desktops]({{ site.url }}/current/macs/)
+- [iPhones]({{ site.url }}/current/iphones/)
+- [iPads]({{ site.url }}/current/ipads/)
+- [Apple Watches]({{ site.url }}/current/watches/)
+- [AirPods]({{ site.url }}/current/airpods/)
+
+## Comparisons
+
+- [Machine learning and AI]({{ site.url }}/compare/ml-ai/): Neural Engine, memory size and bandwidth for local models
+- [Video editing]({{ site.url }}/compare/video-editing/)
+- [Gaming]({{ site.url }}/compare/gaming/)
+- [M-series generational gains]({{ site.url }}/gen-gains/m-series/)
+- [A-series generational gains]({{ site.url }}/gen-gains/a-series/)
+{% for p in collections.comparePairsCollection %}- [{{ p.name }}]({{ site.url }}/compare/{{ p.slug }}/)
+{% endfor %}
+## Data
+
+- [Chip data (JSON)]({{ site.url }}/api/chips.json): every chip with its full grouped specifications
+- [Custom comparison]({{ site.url }}/compare/custom/?chips=m5-pro-15-16,m5-max-18-40): any set of chip ids from the JSON, comma-separated in the chips parameter
+
+## Optional
+
+- [News]({{ site.url }}/news/): launches and lineup changes
