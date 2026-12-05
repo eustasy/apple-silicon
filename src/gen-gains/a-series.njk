@@ -6,6 +6,7 @@ permalink: "gen-gains/a-series/"
 ---
 
 {% from "macros/breadcrumbs.njk" import breadcrumbs %}
+{% from "macros/gen-gains-section.njk" import genGainsSection %}
 
 {{ breadcrumbs([
   { label: "Compare", url: "/compare/custom/" },
@@ -32,16 +33,7 @@ permalink: "gen-gains/a-series/"
   with A17 Pro.
 </p>
 
-<div class="gen-gains-grid">
-  <div class="gen-gains-card"><canvas id="a-single-core"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-multi-core"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-efficiency"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-die-size"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-gpu-raster"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-gpu-rt"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-neural"></canvas></div>
-  <div class="gen-gains-card"><canvas id="a-mem-bw"></canvas></div>
-</div>
+{{ genGainsSection(genGains.a, "Chip (flagship)") }}
 
 <details>
   <summary>Data sources &amp; methodology</summary>
@@ -57,4 +49,4 @@ permalink: "gen-gains/a-series/"
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="/assets/gen-gains.js"></script>
-<script src="/assets/gen-gains-a.js"></script>
+<script src="/assets/gen-gains-charts.js"></script>

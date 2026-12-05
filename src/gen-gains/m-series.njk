@@ -6,6 +6,7 @@ permalink: "gen-gains/m-series/"
 ---
 
 {% from "macros/breadcrumbs.njk" import breadcrumbs %}
+{% from "macros/gen-gains-section.njk" import genGainsSection %}
 
 {{ breadcrumbs([
   { label: "Compare", url: "/compare/custom/" },
@@ -33,16 +34,7 @@ permalink: "gen-gains/m-series/"
   thermal envelope.
 </p>
 
-<div class="gen-gains-grid">
-  <div class="gen-gains-card"><canvas id="m-single-core"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-multi-core"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-efficiency"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-die-size"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-gpu-raster"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-gpu-rt"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-neural"></canvas></div>
-  <div class="gen-gains-card"><canvas id="m-mem-bw"></canvas></div>
-</div>
+{{ genGainsSection(genGains.m, "Chip (base tier)") }}
 
 <details>
   <summary>Data sources &amp; methodology</summary>
@@ -58,4 +50,4 @@ permalink: "gen-gains/m-series/"
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="/assets/gen-gains.js"></script>
-<script src="/assets/gen-gains-m.js"></script>
+<script src="/assets/gen-gains-charts.js"></script>

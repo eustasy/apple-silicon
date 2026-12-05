@@ -11,7 +11,7 @@ This project is an Eleventy (11ty) static site using Nunjucks templates and YAML
 - Scripts: `npm run dev` (serve), `npm run build` (generate), `npm run format` (auto-format), `npm run lint` (check formatting)
 - Formatting: Prettier (config in `.prettierrc`, VS Code format-on-save via `.vscode/settings.json`)
 - CI: GitHub Actions in `.github/workflows/` — `build.yml` (Eleventy build) and `prettier.yml` (formatting check: `npx prettier --check .` across the whole repo, so a failure can be in JSON, JS or CSS as well as YAML).
-- Deploy: Cloudflare Workers static assets. `wrangler.jsonc` must exist — without it `wrangler deploy` runs its first-run setup wizard, which auto-accepts in CI and re-runs the build a second time.
+- Deploy: Cloudflare Workers static assets. `wrangler.jsonc` must exist — without it `wrangler deploy` runs its first-run setup wizard, which auto-accepts in CI and re-runs the build a second time. A small Worker (`worker/index.js`, routed only for `/compare/custom/` via `run_worker_first`) renders shared `?chips=` comparisons server-side, using the same `assets/compare-render.js` as the browser.
 
 ### Data contracts (authoritative)
 

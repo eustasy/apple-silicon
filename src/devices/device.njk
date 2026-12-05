@@ -43,6 +43,8 @@ eleventyComputed:
 {% endif %}
 
 <h1>{{ device.name }}</h1>
+{% set summary = deviceSummary(device, collections) %}
+{% if summary %}<p>{{ summary }}</p>{% endif %}
 
 {% if device.variants and device.variants | length > 0 %}
   {% set socVariants = device.variants | primaryChips %}

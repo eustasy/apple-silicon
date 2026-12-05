@@ -1,0 +1,39 @@
+{# Charts plus the same numbers as a table, from src/_data/genGains.yml #}
+{% macro genGainsSection(series, chipLabel) %}
+<div class="gen-gains-grid">
+  {% for c in series.charts %}
+  <div class="gen-gains-card"><canvas id="{{ c.id }}" aria-label="{{ c.title }}: {{ c.subtitle }}"></canvas></div>
+  {% endfor %}
+</div>
+
+<h2>The data</h2>
+<div class="compare-table-wrapper">
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>{{ chipLabel }}</th>
+      <th>Year</th>
+      <th>Process</th>
+      {% for c in series.charts %}
+        <th>{{ c.title }}<br><span class="th-variant">{{ c.subtitle }}</span></th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for label in series.labels %}
+      {% set i = loop.index0 %}
+      <tr>
+        <td>{{ label }}</td>
+        <td>{{ series.year[i] }}</td>
+        <td>{{ series.process[i] }}</td>
+        {% for c in series.charts %}
+          <td>{% if c.values[i] is none %}–{% else %}{{ c.values[i] }}{% if c.unit %} {{ c.unit }}{% endif %}{% endif %}</td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<script type="application/json" id="gen-gains-data">{{ series | dump | safe }}</script>
+{% endmacro %}

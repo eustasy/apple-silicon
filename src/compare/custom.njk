@@ -16,6 +16,21 @@ permalink: "compare/custom/"
 </div>
 
 <div id="compare-pills" class="compare-pills"></div>
+{# Filled server-side by worker/index.js for a shared ?chips= link #}
+<div id="compare-summary"></div>
 <div id="compare-output"></div>
 
-<script src="/assets/compare.js"></script>
+{# Static links, so crawlers can reach every head-to-head page #}
+<h2>Head-to-head comparisons</h2>
+{% for sid in ["M", "A"] %}
+  <h3>{{ sid }}-Series</h3>
+  <div class="gen-nav-siblings">
+    {% for p in collections.comparePairsCollection %}
+      {% if p.seriesId == sid %}
+        <a href="/compare/{{ p.slug }}/" class="gen-nav-sibling">{{ p.name }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endfor %}
+
+<script type="module" src="/assets/compare.js"></script>
